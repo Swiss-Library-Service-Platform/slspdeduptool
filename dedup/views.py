@@ -8,7 +8,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.utils.html import escape
-from mongosanitizer.sanitizer import sanitize
+# from mongosanitizer.sanitizer import sanitize
 
 # Standard library imports
 import pymongo
@@ -356,7 +356,7 @@ def get_local_rec(request, rec_id, col_name, jsonresponse=True):
         nz_ext_data = {'briefrec': tools.display_briefrec(nz_briefrec),
                        'fullrec': tools.json_to_marc(rec) if len(rec) else 'No full record',
                        'scores': scores,
-                       'similarity_score': get_similarity_score(scores, method=selected_model),
+                       'similarity_score': get_similarity_score(scores, method=selected_model, secure_mode=True),
                        'rec_id': possible_match}
         rec_data['possible_matches'].append(nz_ext_data)
 
@@ -409,7 +409,7 @@ def post_local_rec(request, rec_id=None, col_name=None) -> JsonResponse:
         # Find recids of record that need to be updated
         # Cancel match: old matched record ID
         # Select match: current matched record ID
-        recids = [r['rec_id'] for r in mongo_db_dedup[col_name].find({'matched_record': sanitize(recid_to_check_for_duplicate_match)},
+        recids = [r['rec_id'] for r in mongo_db_dedup[col_name].find({'matched_record': str(recid_to_check_for_duplicate_match)},
                                       {'rec_id': True,
                                        '_id': False})]
         # Number of recids decide if we have a duplicate match or not
@@ -451,7 +451,8 @@ def add_to_training_data(request) -> JsonResponse:
     selected_model = data.get('selectedModel', 'mean')
 
     # Get the local record from the database
-    local_record = mongo_db_dedup[data['col_name']].find_one({'rec_id': sanitize(data['local_recid'])}, {'_id': False})
+    local_record = mongo_db_dedup[data['col_name']].find_one({'rec_id': str(data['local_recid'])}, {'_id': False})
+
     if len(local_record['fullrec']) == 0:
         return JsonResponse({'status': 'error', 'message': 'Local record has no full record'}, status=400)
     
@@ -462,12 +463,12 @@ def add_to_training_data(request) -> JsonResponse:
         return JsonResponse({'status': 'error', 'message': 'External record not found in possible matches'}, status=400)
 
     # Get the NZ record from the database
-    nz_ext_rec = mongo_col_nz.find_one({'mms_id': sanitize(data['ext_nz_recid'])}, {'_id': False})
+    nz_ext_rec = mongo_col_nz.find_one({'mms_id': str(data['ext_nz_recid'])}, {'_id': False})
     nz_briefrec = JsonBriefRec(nz_ext_rec)
 
     # Calculate the similarity score
     scores = evaluate_records_similarity(briefrec, nz_briefrec)
-    similarity_score = get_similarity_score(scores, method=selected_model)
+    similarity_score = get_similarity_score(scores, method=selected_model, secure_mode=True)
 
     # Preparation of the document with the training data
     # We use the JSON version of the full records

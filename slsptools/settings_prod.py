@@ -25,7 +25,7 @@ SECRET_KEY = os.getenv('django_secret_key_prod')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = ['86.119.44.187', '10.0.9.44', 'serviceplatform.slsp.ch', '127.0.0.1', 'localhost']
+ALLOWED_HOSTS = ['86.119.87.32', '10.0.9.44', 'serviceplatform.slsp.ch', '127.0.0.1', 'localhost']
 
 # Application definition
 INSTALLED_APPS = [
