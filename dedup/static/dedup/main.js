@@ -203,9 +203,7 @@ const SelectEvaluationModel = {
       modelOptions: ['mean',
                      'random_forest_general',
                      'random_forest_book',
-                     'random_forest_music',
-                     'random_forest_general_old',
-                     'random_forest_book_old'],
+                     'random_forest_music'],
       modelSelected: 'mean' // default
   }},
   emits: ["defineEvaluationModel"],
